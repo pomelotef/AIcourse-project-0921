@@ -134,3 +134,20 @@ export interface TimelineEvent {
 }
 
 export interface Note { id: number; body: string; updated_at: string }
+
+export interface CalendarAction extends Action {
+  project_title: string
+}
+
+export interface CalendarMeeting extends Meeting {
+  project_title: string
+  /** Taipei calendar day (YYYY-MM-DD) the meeting falls on. */
+  day: string
+}
+
+export interface CalendarData {
+  projects: { id: number; title: string; my_role: Role }[]
+  members: { id: number; name: string; project_ids: number[] }[]
+  actions: CalendarAction[]
+  meetings: CalendarMeeting[]
+}
