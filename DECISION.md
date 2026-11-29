@@ -93,6 +93,14 @@
 **Why:** 使用者不用逐頁翻找誰更新了什麼。直接沿用時間軸事件，就不必另外寫一套觸發點，事件和通知也不會不一致。合併成一則（類似 GitHub 的 thread），避免同一個待辦改幾次就洗版，完整歷史仍然在時間軸上。
 **Alternative rejected:** 每次修改都產生一則新通知（容易洗版）；Email 通知（這次不做，之後可以沿用同一份規則）。
 
+## 2026-11-24 — code steward
+**What:** pomelotef is the code steward for this PR (Commit 534a9ac).
+**Why:** Volunteered
+
+## 2026-11-27 — code steward
+**What:** pomelotef is the code steward for this PR (Commit 5ea3827).
+**Why:** Volunteered
+
 ## 2026-11-28 — AI 摘要呼叫模型時關閉 thinking
 **What:** `AnthropicClient.complete()` 送出時加上 `thinking={"type": "disabled"}`，`max_tokens` 維持 800。
 **Why:** `claude-haiku-5-5` 預設會先 thinking，用 demo 資料實測時 800 tokens 全部用在 thinking，沒有任何文字回覆，所以每次摘要都是 `unavailable`。摘要只是把紀錄整理成固定格式的 JSON，不需要推理；關閉後實測輸出約 600 tokens，並通過 `validate()`。
