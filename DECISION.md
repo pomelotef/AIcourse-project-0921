@@ -75,6 +75,24 @@
 **What:** AlanCheng1000 is the code steward for this PR (Commit 3bf4669).
 **Why:** Volunteered
 
+## 2026-11-22 — code steward
+**What:** SamTsai0316 was the code steward for PR #13 (BrotherHong, LabPulse MVP: goals, updates, Meeting Brief, advisor overview). Requested changes twice on 2026-11-20: links on a shared goal were hidden when the goal became private, and a student could reassign a goal the advisor had assigned. Approved and merged into main on 2026-11-22 (merge commit 7455fee) after both were fixed.
+**Why:** Volunteered.
+
+## 2026-11-22 — 頁面即時更新改用 Server-Sent Events（PR #19）
+**What:** 後端新增 `/api/live` SSE 串流。資料庫有新增或修改時，ORM hook 找出受影響的專案，只通知看得到這筆資料的人：私人目標和未發布的草稿只通知作者，掛在私人目標上的連結也一樣。前端收到通知後，在背景重新載入目前頁面。如果資料已經被刪除或失去權限（404／403），就清空畫面上的舊內容。
+**Why:** 原本要手動重新整理才看得到別人的修改，meeting 中兩人同時編輯時容易看到過期的資料。通知只帶「哪個專案有變」，不帶內容；前端重新呼叫 API 時，仍然走原本的權限檢查，所以不會因為即時更新而洩漏私人資料。
+**Alternative rejected:** WebSocket（我們只需要伺服器單向通知，SSE 較簡單、不需額外套件）；前端每隔幾秒輪詢（浪費請求，更新也比較慢）。
+
+## 2026-11-23 — code steward
+**What:** SamTsai0316 was the code steward for PR #18 (pomelotef, AI summary for the Meeting Brief, backend). Approved and merged into main on 2026-11-23 (merge commit e40d367).
+**Why:** Volunteered.
+
+## 2026-11-26 — 通知鈴鐺：沿用時間軸事件，同一件事只留一則通知（PR #27）
+**What:** 右上角新增通知鈴鐺。通知在 `events.record()` 寫入時間軸事件時一起產生，誰收到通知由 `notify.py` 的規則表決定：進度發布、學生記錄的結論通知指導者；blocker 通知指導者和目標負責人；待辦通知負責人；結論被確認通知作者；留言通知作者和之前留言的人；加入專案通知被加入的人。做這件事的人不會收到自己的通知；私人事件不產生通知；已離開專案的人看不到該專案的通知。同一個人對同一件事只保留一則通知，有新動作時更新內容、改回未讀並移到最上面；自己對那件事採取動作時，自己的通知自動標為已讀。
+**Why:** 使用者不用逐頁翻找誰更新了什麼。直接沿用時間軸事件，就不必另外寫一套觸發點，事件和通知也不會不一致。合併成一則（類似 GitHub 的 thread），避免同一個待辦改幾次就洗版，完整歷史仍然在時間軸上。
+**Alternative rejected:** 每次修改都產生一則新通知（容易洗版）；Email 通知（這次不做，之後可以沿用同一份規則）。
+
 ## 2026-11-28 — AI 摘要呼叫模型時關閉 thinking
 **What:** `AnthropicClient.complete()` 送出時加上 `thinking={"type": "disabled"}`，`max_tokens` 維持 800。
 **Why:** `claude-haiku-5-5` 預設會先 thinking，用 demo 資料實測時 800 tokens 全部用在 thinking，沒有任何文字回覆，所以每次摘要都是 `unavailable`。摘要只是把紀錄整理成固定格式的 JSON，不需要推理；關閉後實測輸出約 600 tokens，並通過 `validate()`。
