@@ -240,3 +240,11 @@ details summary { cursor: pointer; font-size: .88rem; color: var(--accent); marg
   .cal-chip { font-size: .66rem; padding: .05rem .2rem; }
   .cal-chip-sub, .cal-legend span:last-child { display: none; }
 }
+
+/* ---------- AI summary ---------- */
+.ai-summary { border-left: 3px solid var(--accent); }
+.ai-points { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; gap: .55rem; }
+.badge.ai-blocker { background: var(--danger-soft); color: var(--danger); }
+.badge.ai-decision_needed { background: var(--warn-soft); color: var(--warn); }
+.badge.ai-follow_up { background: var(--accent-soft); color: var(--accent); }
+.badge.ai-progress { background: var(--ok-soft); color: var(--ok); }
