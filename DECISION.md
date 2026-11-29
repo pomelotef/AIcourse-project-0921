@@ -109,3 +109,8 @@
 ## 2026-11-28 — code steward
 **What:** BrotherHong is the code steward from 2026-11-28 until merge day. During this period only the steward approves PRs and merges them into main. Open PRs at handoff: #26 (pomelotef, AI summary frontend and promptfoo suite, review required) and #27 (SamTsai0316, notification bell, changes requested, waiting for the author).
 **Why:** Each member must serve as steward at least twice; BrotherHong has not served yet.
+
+## 2026-11-29 — 行事曆：頂層分頁，成員與學生看到相同範圍
+**What:** 新增頂層「行事曆」頁（`GET /api/me/calendar?start=&end=`）。顯示使用者所屬所有專案的待辦期限與 meeting；指導者與學生看到的內容相同，可依專案或依成員篩選。待辦以優先度分色，逾期標示；會議以台北日期分桶。<br>格子的日期用的是瀏覽器所在地的日期，但後端用台北時間判斷 meeting 落在哪一天（day 欄位）。使用者在台灣時兩邊一致；如果不在台灣（例如出國開會），月曆的範圍和 meeting 的日期可能會差一天。<br><br>
+**Why:** 專案頁本來就讓所有成員看到全部待辦與 meeting，行事曆只是另一種排列，因此不新增權限規則。頂層分頁才能跨專案依成員檢視。沒有新增資料表欄位，`due_date` 與 `occurred_at` 已足夠。<br><br>
+**Alternative rejected:** 只放在專案頁分頁（無法跨專案依成員檢視）；引入月曆套件（增加依賴與 lock 檔變更，目前的需求用手刻格子即可）。
