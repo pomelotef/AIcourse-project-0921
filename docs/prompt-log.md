@@ -44,7 +44,7 @@
 
 ---
 
-## PR #（待建立）— 行事曆（feat/calendar）
+## PR #34(原#30）— 行事曆（feat/calendar）
 - 日期：2026-11-29
 - 工具和模型：Claude Code（claude-haiku-5-5）
 - Prompt（重點即可）：
