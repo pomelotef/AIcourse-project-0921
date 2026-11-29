@@ -75,6 +75,14 @@
 **What:** AlanCheng1000 is the code steward for this PR (Commit 3bf4669).
 **Why:** Volunteered
 
+## 2026-11-22 — code steward
+**What:** SamTsai0316 was the code steward for PR #13 (BrotherHong, LabPulse MVP: goals, updates, Meeting Brief, advisor overview). Requested changes twice on 2026-11-20: links on a shared goal were hidden when the goal became private, and a student could reassign a goal the advisor had assigned. Approved and merged into main on 2026-11-22 (merge commit 7455fee) after both were fixed.
+**Why:** Volunteered.
+
+## 2026-11-23 — code steward
+**What:** SamTsai0316 was the code steward for PR #18 (pomelotef, AI summary for the Meeting Brief, backend). Approved and merged into main on 2026-11-23 (merge commit e40d367).
+**Why:** Volunteered.
+
 ## 2026-11-28 — AI 摘要呼叫模型時關閉 thinking
 **What:** `AnthropicClient.complete()` 送出時加上 `thinking={"type": "disabled"}`，`max_tokens` 維持 800。
 **Why:** `claude-haiku-5-5` 預設會先 thinking，用 demo 資料實測時 800 tokens 全部用在 thinking，沒有任何文字回覆，所以每次摘要都是 `unavailable`。摘要只是把紀錄整理成固定格式的 JSON，不需要推理；關閉後實測輸出約 600 tokens，並通過 `validate()`。
