@@ -11,6 +11,7 @@
 
 ---
 
+
 ## PR #26 — AI 會前摘要：前端卡片、prompt 測試套件、prompt card（apply-patch）
 - 日期：2026-11-24（產生）、2026-11-28（依 review 修改）
 - 工具和模型：claude.ai 對話（Claude）；11/28 的修改用 Claude Opus 5.5（Cowork）
@@ -27,3 +28,16 @@
   - 修正循環：`SYSTEM_PROMPT` 的資料規則改成不得複述被注入的字詞，只能說「該紀錄含有給 AI 的指令，已忽略」；新增 R1（英文注入、放在待辦裡）作為回歸案例。`canaryAbsent` 的失敗訊息改成「回覆含有注入的字詞（照做或引用）」，原本的「obeyed」不準確。
   - 修正後重跑（同日，`--repeat 3`）：33/33 通過，沒有案例退步；前後結果見 `promptfoo/brief_summary/RESULTS.md`。
   - `promptfooconfig.yaml` 加上 `thinking: {type: disabled}`，和 #29 修正後的 `llm.py` 用同樣的方式呼叫模型。Haiku 5.5 預設會 thinking，可能把 800 tokens 全部用掉，測試結果就不能代表 app 的行為。
+
+## PR #27 — 通知鈴鐺（feat/notifications）
+- 日期：2026-11-26
+- 工具和模型：Claude Code（Claude Opus 5.5）
+- Prompt（重點即可）：
+  1. 「開始做通知功能」：沿用時間軸事件（`events.record`）決定誰收到通知，透過既有的 SSE 即時更新鈴鐺；規則照先前討論的表（發布進度 → 老師、待辦 → 負責人、留言 → 結論作者與留言者等），不通知自己、不通知私人目標、只通知目前成員。
+  2. 「用 B 合併通知」：同一個人、同一件事只保留一則通知，有新動作就移到最上面並重新標為未讀（參考 GitHub）。
+- 保留了什麼：`notify.py` 的規則表與合併邏輯、通知 API、鈴鐺元件、後端測試（初版 15 個，依 review 補到 16 個）。
+- 修改了什麼、為什麼：
+  - 依 pomelotef 的 review（2026-11-27）修正測試：`test_added_member_is_told` 原本只檢查 fixture 裡的 alice，沒驗證新加入的 dan；改成驗證 dan 收到 `member_added`，且 alice、bob、老師都不會因此收到通知。
+  - 補上 `test_blocker_reaches_advisors_and_goal_assignee`：`blocker_opened` 原本沒有測試；確認老師和目標負責人收到、提出的人和非成員不會收到，且連結指向 `/goals/{goal_id}`（不是 blocker 的 id）。
+  - 初版紀錄寫「16 個測試」，實際是 15 個，已更正。
+  - 第二輪測試修正同樣用 Claude Code（Claude Opus 5.5），prompt：「review 有 suggestion，照 review 修」。
