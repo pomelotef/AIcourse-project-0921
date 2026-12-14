@@ -36,7 +36,7 @@ export function AiSummary({ meetingId, memberId }: { meetingId: number; memberId
       </button>
     }>
       {/* Only when there is (or will be) AI content: after a failure this line would describe a summary that is not there. */}
-      {(!result || result.status === 'ok') && (
+      {!error && (!result || result.status === 'ok') && (
         <p className="muted small">
           由 AI 依下方 Meeting Brief 的紀錄產生，只供會前參考；每一點都標出依據的紀錄，內容以原始紀錄為準。
         </p>
