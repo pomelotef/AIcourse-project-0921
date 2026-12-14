@@ -21,12 +21,15 @@
 | 指導者多專案總覽 | 依專案或依成員檢視：最近更新、未解決 blocker、過期待辦、待確認結論、各分類最近 meeting；「需要關注」清單明示規則，可調整更新週期 |
 | 私人內容 | 私人目標、私人筆記、未發布草稿只有作者看得到，所有權限都在後端檢查 |
 | 行事曆 | 頂層「行事曆」頁：月曆上顯示待辦期限（顏色為優先度，逾期標示）與 meeting；可依專案或依成員檢視；學生與指導者看到的內容與專案頁相同 |
+| 通知 | 右上角鈴鐺：進度發布、blocker、待辦、結論待確認或已確認、留言、加入專案時通知相關的人；同一件事只留一則通知，有新動作時移到最上面並改回未讀；自己做的事不通知自己，私人內容不產生通知 |
+| 即時更新 | 別人修改同一個專案時，已開啟的頁面會在背景自動重新載入（Server-Sent Events）；伺服器只送「哪個專案有變」，內容一律重新經過 API 的權限檢查 |
 
-尚未實作（之後的擴充）：實驗版本比較、GitHub 整合、通知、匯出、全域搜尋、即時同步（目前是重新整理後看到他人修改）。
+尚未實作（之後的擴充）：實驗版本比較、GitHub 整合、Email 通知、匯出、全域搜尋。
 
 ## 技術架構
 
 - `backend/`：FastAPI + SQLAlchemy 2 + Alembic，SQLite（設定 `LABPULSE_DATABASE_URL` 可改用 PostgreSQL）；Python 套件用 [uv](https://docs.astral.sh/uv/) 管理
+  - 即時更新的訂閱者記在伺服器記憶體裡（`app/live.py`），所以只能跑**單一**後端行程；要開多個 worker 得改用 Redis pub/sub 或 PostgreSQL LISTEN/NOTIFY
 - `frontend/`：React 18 + TypeScript + Vite，繁體中文介面，手機與電腦都能使用
 - `e2e/`：Playwright，用兩個獨立瀏覽器 session 跑完整的指導者／學生流程
 - `.github/workflows/ci.yml`：PR 時自動跑後端測試、migration、demo seed、前端 build 與 E2E
