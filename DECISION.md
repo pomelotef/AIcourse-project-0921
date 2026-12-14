@@ -162,3 +162,13 @@
 **Pending:** `SYSTEM_PROMPT` 有改，合併前要用有效金鑰重跑 prompt 測試套件（`--repeat 3`），結果補進 `promptfoo/brief_summary/RESULTS.md`。同一次檢查找到的另外兩項還沒處理：總結段落沒有附來源、摘要產生後不會隨紀錄更新。
 **Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/ai/brief_summary.py`、`backend/tests/test_ai_summary_api.py`、`docs/prompt-log.md`。
 **Led by:** pomelotef
+
+## 2026-12-14 — AI 摘要失敗時不顯示「由 AI 產生」的說明（PR #39）
+**What:** AI 會前摘要卡片的灰字說明「由 AI 依下方 Meeting Brief 的紀錄產生，只供會前參考……」只在兩種情況顯示：還沒按下按鈕時（介紹這個功能），以及摘要成功時。狀態是 `disabled`、`insufficient_data` 或 `unavailable` 時隱藏，只顯示對應的失敗提示。
+**Why:** 團隊內部試跑時用無效的 API 金鑰測試，摘要失敗，但卡片仍寫著「由 AI……產生」，畫面上卻沒有任何 AI 內容，容易讓人把下方的失敗提示誤認為 AI 的摘要。說明文字應該只描述畫面上真的存在的內容。這是 Phase 3 根據試跑結果做的修改；試跑者是組員，不是外部使用者。
+**Alternative rejected:** 失敗時把說明換成另一段文字（下方的失敗提示已經說明了狀況，再加一行會重複）；維持不變（會讓使用者誤以為有摘要）。
+**Led by:** SamTsai0316
+
+## 2026-12-14 — code steward
+**What:** SamTsai0316 and pomelotef are the code steward for 12/14.
+**Why:** Volunteered
