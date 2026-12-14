@@ -1,5 +1,5 @@
 ## What and why
-<!-- One or two sentences. Link the issue or DECISIONS.md entry. -->
+<!-- One or two sentences. Link the issue or DECISION.md entry. -->
 
 ## AI assistance
 - Tool and model: <!-- none / Claude Code / chat / ... -->

@@ -120,3 +120,37 @@
 **Outcome (2026-11-29):** 合併了 #27、#28、#29、#26、#32、#33、#34；#30 由作者關閉，同一分支改開 #34。落後 main 的分支（#26、#29、#34）都以合併 main 的方式更新，沒有手動解衝突的紀錄。每次合併後 main 上的 CI（含兩帳號 E2E）都通過。Fresh-clone 測試由 BrotherHong 執行，照 README 安裝、75 個測試、後端啟動、前端 build 全部成功。留到 CP2 之後：#31、重複的 PR template 檔。詳細見 `docs/merge_day.md`。
 **Why:** 如實記錄這次沒有照流程做。下次 steward 要在合併前先把合併計畫寫進這份文件。
 **Led by:** BrotherHong
+
+## 2026-11-30 — AI 四項決策一 何時停
+**What:** AI 會前摘要只在已登入的專案成員按下按鈕時執行。沒有 `ANTHROPIC_API_KEY` 時回 `disabled`；Brief 沒有可摘要紀錄時回 `insufficient_data`，不呼叫模型。回覆通過格式、長度與引用 ID 驗證後立即停止；模型判定資料不足時也停止，不自行補資料。格式或引用不合格時附上問題清單重試一次，第二次仍不合格就回 `unavailable`。網路、逾時、限流等例外在 SDK 重試用盡後直接停止，不再進入下一輪內容修正。
+**Limits:** 輸入只取最新 40 筆，本文每筆截到 400 字後可附截斷標記；輸出上限 800 tokens、摘要 300 字、最多 6 點且每點 200 字。應用層最多呼叫 `complete()` 兩次，但 SDK 每次另有 `max_retries=1`，因此不能把它描述成「最多兩個 HTTP 請求」。`timeout=30.0` 是 SDK 的逾時設定，並非整個流程保證 30 秒內結束。目前沒有全流程硬截止時間、取消按鈕或跨請求費用上限。
+**Why:** 限制無效重試與輸入輸出量；資料不足時保留空白，避免猜測研究進度。超出 40 筆時仍要查看原始 Brief，因為較舊但未解決的 blocker 可能被截掉。
+**Evidence:** `backend/app/ai/brief_summary.py`、`backend/app/ai/llm.py`、`backend/app/routers/ai_summary.py`。
+
+## 2026-11-30 — AI 四項決策二 誰核准
+**What:** 分開處理「啟動摘要」「採用內容」「修改功能」三種責任。專案成員（指導者或學生）可手動啟動摘要；沒有逐次由教授批准生成的程式關卡。摘要僅供參考，採用前由閱讀者對照來源；研究方向、正式 meeting 結論與工作指派由有權限的人決定。學生記錄的 meeting 結論仍須指導者確認，指導者記錄的結論直接為已確認；AI 不會自行建立或確認結論、建立待辦、修改期限或關閉 blocker。
+**Ownership:** AI 元件負責人沿用 prompt card 的陳宥丞（GitHub `pomelotef`）。部署管理者保管金鑰並控制是否啟用；模型、prompt、資料範圍或重試規則的修改，依 `AI_Usage.md` 由非作者人工 review，通過相應測試後由當期 code steward 按團隊流程處理。這是本次填寫的責任分工，不表示已取得新的團隊簽核。
+**Why:** 「程式驗證通過」不等於教授核准，也不保證語意正確。人工採用與正式紀錄確認必須維持清楚邊界。
+**Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/routers/meetings.py`、`docs/ai/brief_summary_prompt_card.md`、`AI_Usage.md`。
+
+## 2026-11-30 — AI 四項決策三 能碰什麼與有沒有金鑰
+**What:** 模型只接收 `meeting_brief()` 已做權限篩選的資料：已發布進度、共享目標的未解決與期間已解決 blocker、上次承諾與延續待辦、上次同分類 meeting 的結論；可沿用成員篩選。只送角色、目標名稱、日期、文字與 P／B／A／D 引用 ID，不另外提供作者姓名或 email 欄位。草稿、私人筆記、私人目標與其他專案資料不送。模型沒有資料庫寫入、檔案、shell、任意網址瀏覽或其他工具呼叫能力；摘要只回到前端，不存入資料庫。
+**Keys:** 此功能透過 Anthropic API，啟用時需要後端環境變數 `ANTHROPIC_API_KEY`；`LABPULSE_AI_MODEL` 可指定模型，程式預設值為 `claude-haiku-5-5`。金鑰只供後端 SDK 驗證使用，不放在前端、prompt、報告或 Git；沒有金鑰時核心功能與原始 Brief 仍可用。
+**Boundary:** 不傳姓名欄位不等於已完整匿名化。使用者若把姓名、email、未公開研究內容或金鑰直接寫進共享文字或目標標題，目前程式沒有自動遮罩，仍可能傳到外部模型服務。操作規範是送出前由資料提供者確認內容可外送；敏感資料應留在私人區域，或由管理者停用 AI。外部服務的資料保留政策需由部署管理者另外確認，不能由「本機不存摘要」推定外部也不保留。
+**Why:** 以最小必要資料完成整理，避免 AI 取得超出目前任務的資料與操作能力。
+**Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/ai/brief_summary.py`、`backend/app/ai/llm.py`、`.env.example`。
+
+## 2026-11-30 — AI 四項決策四 失敗時使用者看到什麼
+**What:** AI 失敗時保留原始 Meeting Brief，不展示未通過驗證的模型回覆，也不自動將內容寫成正式決策。介面依狀態顯示以下現有文案：
+
+| 狀態 | 使用者看到的內容 |
+|---|---|
+| `disabled` | 伺服器沒有設定 AI 金鑰，AI 摘要目前沒有啟用。 |
+| `insufficient_data` | 這段期間的紀錄太少，無法產生摘要。 |
+| `unavailable` | AI 這次沒有產生可信的摘要，請直接參考下方的 Meeting Brief。 |
+| 前端無法連線 | 無法連線到伺服器，請確認後端已啟動 |
+
+**Recovery:** 使用者可以繼續閱讀 Brief、補齊紀錄後手動重新產生。請求進行中顯示「產生中…」並停用按鈕。未登入或非成員仍依 API 的 401／404 權限處理，不改成空白成功。成功時標示「由 AI 依下方 Meeting Brief 的紀錄產生，只供會前參考」，每點列出來源標籤。
+**Known gap:** 若曾經成功產生摘要，後續重新產生發生 HTTP／連線錯誤，現有元件會顯示錯誤，但可能仍保留上一次成功結果；同一頁的原始資料更新也不會自動使摘要失效。後續應補上「舊摘要／資料已更新」提示或清空結果。`unavailable` 文案中的「可信」只代表程式檢查未通過，不是對成功摘要的事實保證。
+**Why:** 摘要是可選的輔助閱讀功能；失敗不應中斷會議準備，也不能讓舊摘要被誤認為最新資料。
+**Evidence:** `frontend/src/components/AiSummary.tsx`、`frontend/src/api.ts`、`frontend/src/pages/MeetingPage.tsx`。
