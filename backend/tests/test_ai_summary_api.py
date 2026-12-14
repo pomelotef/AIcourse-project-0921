@@ -66,6 +66,26 @@ def test_summary_cites_brief_records_and_returns_their_labels(lab):
     assert f"[{bid}] blocker" in sent
 
 
+def test_action_state_reaches_the_model_as_the_ui_shows_it(lab):
+    # "open" means nobody pressed 開始 yet. Sent as "未開始" it came back as "仍未開始" about the
+    # assignee, who may well have started; so it goes out as the UI label, and the prompt says
+    # to report it as the recorded status.
+    prof, pid = lab["prof"], lab["pid"]
+    action = prof.post(f"/api/projects/{pid}/actions",
+                       {"title": "量測 KV cache", "assignee_id": lab["ids"]["bob"],
+                        "due_date": (now() - days(2)).date().isoformat()}, status=201)
+    meeting = prof.post(f"/api/projects/{pid}/meetings", {"title": "M1", "occurred_at": iso(now() + days(1))}, status=201)
+    aid = f"A{action['id']}"
+    fake = use_model(_reply(("follow_up", "量測 KV cache 的紀錄狀態為待處理，已逾期。", [aid])))
+    r = prof.post(f"/api/meetings/{meeting['id']}/brief/ai-summary", status=200)
+    assert r["status"] == "ok"
+    system, sent = fake.calls[0]
+    line = next(row for row in sent.splitlines() if row.startswith(f"[{aid}]"))
+    assert "狀態：待處理" in line and "已逾期" in line
+    assert "未開始" not in sent
+    assert "紀錄狀態為待處理" in system
+
+
 def test_drafts_private_records_and_names_never_reach_the_model(lab):
     meeting, upd = _meeting_with_records(lab)
     fake = use_model(_reply(("progress", "完成模型比較。", [f"P{upd['id']}"])))

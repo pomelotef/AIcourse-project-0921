@@ -35,6 +35,7 @@ WHAT TO WRITE
 
 RULES
 - Use only the records. Do not add facts, names, dates, numbers or causes that no record states.
+- The 狀態 of an action record is only the status someone last set in the tool. It does not prove what the member has or has not done. Report it as the recorded status, for example 「紀錄狀態為待處理」, never as a fact about the work such as 「尚未開始」 or 「還沒做」. A sentence a member wrote in a record may still be reported as that member's report.
 - "record_ids" lists the IDs of the records a point is based on, copied exactly as they appear in square brackets. Every point needs at least one.
 - If a later record contradicts an earlier one, follow the later record and cite both.
 - If there are no records, or they are too few or too vague to say anything useful, return {"status": "insufficient_data", "summary": "", "points": []}.
