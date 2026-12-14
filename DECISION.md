@@ -154,3 +154,11 @@
 **Known gap:** 若曾經成功產生摘要，後續重新產生發生 HTTP／連線錯誤，現有元件會顯示錯誤，但可能仍保留上一次成功結果；同一頁的原始資料更新也不會自動使摘要失效。後續應補上「舊摘要／資料已更新」提示或清空結果。`unavailable` 文案中的「可信」只代表程式檢查未通過，不是對成功摘要的事實保證。
 **Why:** 摘要是可選的輔助閱讀功能；失敗不應中斷會議準備，也不能讓舊摘要被誤認為最新資料。
 **Evidence:** `frontend/src/components/AiSummary.tsx`、`frontend/src/api.ts`、`frontend/src/pages/MeetingPage.tsx`。
+
+## 2026-12-14 — AI 摘要的待辦狀態照介面寫成「待處理」，模型只能寫成紀錄狀態
+**What:** AI 摘要送給模型的待辦狀態，改用介面同一份標籤（`app/labels.py`）：`open` 從「未開始」改成「待處理」。`SYSTEM_PROMPT` 新增一條規則：待辦的「狀態」只是工具裡最後設定的狀態，要寫成「紀錄狀態為待處理」，不能寫成「尚未開始」「還沒做」；成員自己寫在紀錄裡的句子仍可當作他的回報。新增測試確認送出的是「待處理」，且 prompt 帶有這條規則。
+**Why:** Week 15 倫理檢查時，在原型上產生的摘要寫「Llama KV cache 的量測工作也還未開始，且已逾期」。模型只是照抄我們送的「未開始」，但這個狀態只代表沒人按過「開始」，負責人可能早就在做，而且他不一定有出席那次 meeting。摘要放在首屏、語氣肯定，教授可能據此誤判他落後。
+**Alternative rejected:** 只改送出的文字、不改 prompt（模型看到「待處理」大概不會寫「未開始」，但不能保證）；把「未開始」留著、在介面加警語（問題出在送給模型的資料，不在介面）。
+**Pending:** `SYSTEM_PROMPT` 有改，合併前要用有效金鑰重跑 prompt 測試套件（`--repeat 3`），結果補進 `promptfoo/brief_summary/RESULTS.md`。同一次檢查找到的另外兩項還沒處理：總結段落沒有附來源、摘要產生後不會隨紀錄更新。
+**Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/ai/brief_summary.py`、`backend/tests/test_ai_summary_api.py`、`docs/prompt-log.md`。
+**Led by:** pomelotef
