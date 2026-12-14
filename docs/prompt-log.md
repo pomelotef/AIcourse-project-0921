@@ -61,3 +61,19 @@
   - 空狀態提示「本月」改為「這個月份」，因為 API 範圍是整個 6 週格。
   - 後端完整測試遇到既有問題：`uv.lock` 鎖定的 `anthropic==2.12.0` 缺少模組，導致 `test_llm.py` 無法載入，另一個 AI 摘要測試也失敗。重新安裝沒有解決。依使用者指示排除 `test_llm.py`，沒有修改 lock 檔。結果為 71 通過、1 失敗（失敗與本 PR 無關）。
   - 測試與 build：新增測試 5/5 通過，`npm run build` 通過，Playwright E2E 2/2 通過（`PW_CHANNEL=msedge`）。
+
+---
+
+## PR #（待建立）— AI 摘要：待辦狀態照介面寫成「待處理」（fix/ai-summary-action-state）
+- 日期：2026-12-14
+- 工具和模型：Claude Code（Claude Opus 5.5）
+- Prompt（重點即可）：
+  1. 貼上 Week 15 倫理 lab 風險陳述的三項建議，問「這三個哪個比較好做？你挑一個做，之後送 PR」。AI 選了第 1 項：待辦狀態照介面寫成「待處理」，並要求模型寫成紀錄狀態。
+- 保留了什麼：
+  - `backend/app/routers/ai_summary.py` 刪掉自己的狀態對照表（`open` → 未開始），改用 `app/labels.py` 的 `ACTION_STATE_LABEL`、`PRIORITY_LABEL`，和介面一致。
+  - `SYSTEM_PROMPT` 新增一條規則：待辦的「狀態」只是工具裡最後設定的狀態，要寫成「紀錄狀態為待處理」，不能寫成「尚未開始」這種對工作的斷言；成員自己寫的句子仍可當作他的回報。
+  - `backend/tests/test_ai_summary_api.py` 新增 `test_action_state_reaches_the_model_as_the_ui_shows_it`；prompt card 的 Input、Known limits、Last updated。
+- 修改了什麼、為什麼：
+  - 原因：12/14 在原型上產生的摘要寫「Llama KV cache 的量測工作也還未開始，且已逾期」。模型是照抄送進去的「狀態：未開始」，但介面上同一個狀態叫「待處理」，只代表沒人按過「開始」，負責人可能早就在做。
+  - 驗證：新測試在改動前會失敗（送出的是「狀態：未開始」），改動後通過；後端 76 個測試全部通過。
+  - 沒有跑 prompt 測試套件：本機的 API 金鑰失效。`SYSTEM_PROMPT` 有改，合併前要用有效金鑰跑一次 `--repeat 3`，並把結果補進 `promptfoo/brief_summary/RESULTS.md`。

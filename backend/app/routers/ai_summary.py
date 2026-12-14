@@ -14,15 +14,13 @@ from sqlalchemy.orm import Session
 
 from ..ai import brief_summary, llm
 from ..db import get_db
+from ..labels import ACTION_STATE_LABEL, PRIORITY_LABEL
 from ..models import ProjectMember, User
 from ..security import current_user
 from .meetings import meeting_brief
 
 router = APIRouter(prefix="/api", tags=["ai"])
 log = logging.getLogger(__name__)
-
-ACTION_STATE = {"open": "未開始", "in_progress": "進行中", "done": "已完成", "canceled": "已取消"}
-PRIORITY = {"high": "高", "medium": "中", "low": "低"}
 
 
 def get_summary_client():
@@ -77,7 +75,9 @@ def brief_records(brief: dict, roles: dict[int, str]) -> list[dict]:
                         "text": _join(f"已解決的阻礙：{b['title']}", f"解法：{b['resolution']}" if b["resolution"] else ""),
                         "label": f"已解決的 Blocker：{b['title']}"})
     for a in brief["previous_commitments"] + brief["carried_over_actions"]:
-        status = f"狀態：{ACTION_STATE.get(a['state'], a['state'])}，優先度：{PRIORITY.get(a['priority'], a['priority'])}，" \
+        # Same state labels as the UI. "待處理" only means nobody has pressed 開始 yet, so the old
+        # "未開始" read as a fact about the person's work (Week 15 ethics review).
+        status = f"狀態：{ACTION_STATE_LABEL.get(a['state'], a['state'])}，優先度：{PRIORITY_LABEL.get(a['priority'], a['priority'])}，" \
                  f"期限：{_day(a['due_date']) or '未設定'}" + ("，已逾期" if a.get("overdue") else "")
         records.append({"id": f"A{a['id']}", "type": "action", "date": _day(a["created_at"]),
                         "author_role": role(a["assignee"]), "goal": _goal(a),
