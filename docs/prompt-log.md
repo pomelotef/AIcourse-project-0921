@@ -80,7 +80,7 @@
 
 ---
 
-## PR #（待建立）— AI 摘要：引用標籤加上是誰的紀錄（fix/ai-summary-author-labels）
+## PR #42 — AI 摘要：引用標籤加上是誰的紀錄（fix/ai-summary-author-labels）
 - 日期：2026-12-15
 - 工具和模型：Claude Code（Claude Opus 5.5）；Part 2 測試用 Claude Code 的 Haiku 子代理
 - Prompt（重點即可）：
