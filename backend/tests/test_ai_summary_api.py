@@ -60,7 +60,7 @@ def test_summary_cites_brief_records_and_returns_their_labels(lab):
     fake = use_model(_reply(("blocker", "Vulkan 編譯失敗，需要討論。", [bid]), ("progress", "完成模型比較。", [pid])))
     r = lab["alice"].post(f"/api/meetings/{meeting['id']}/brief/ai-summary", status=200)
     assert r["status"] == "ok"
-    assert r["records"] == {bid: "Blocker：Vulkan 編譯失敗", pid: "進度更新 · Vulkan"}
+    assert r["records"] == {bid: "Blocker：Vulkan 編譯失敗（alice）", pid: "進度更新 · Vulkan（alice）"}
     sent = fake.calls[0][1]
     assert f"[{pid}] progress" in sent and "模型比較完成" in sent
     assert f"[{bid}] blocker" in sent
@@ -84,6 +84,29 @@ def test_action_state_reaches_the_model_as_the_ui_shows_it(lab):
     assert "狀態：待處理" in line and "已逾期" in line
     assert "未開始" not in sent
     assert "紀錄狀態為待處理" in system
+
+
+def test_labels_say_whose_record_it_is_but_names_stay_off_the_model(lab):
+    # The model sees both students as "student" and cannot tell them apart (Week 15 ethics review),
+    # so the page names the person in each cited record's label instead. Names never reach the model.
+    prof, alice, bob, pid = lab["prof"], lab["alice"], lab["bob"], lab["pid"]
+    goal = prof.post(f"/api/projects/{pid}/goals", {"title": "記憶體優化"}, status=201)
+    pa = alice.post(f"/api/goals/{goal['id']}/updates", {"completed": "Vulkan profiling 完成", "publish": True}, status=201)
+    pb = bob.post(f"/api/goals/{goal['id']}/updates", {"completed": "KV cache 多 18%", "publish": True}, status=201)
+    action = prof.post(f"/api/projects/{pid}/actions",
+                       {"title": "比較 int8 與 fp16", "assignee_id": lab["ids"]["bob"]}, status=201)
+    meeting = prof.post(f"/api/projects/{pid}/meetings", {"title": "M1", "occurred_at": iso(now() + days(1))}, status=201)
+    ids = {"alice": f"P{pa['id']}", "bob": f"P{pb['id']}", "action": f"A{action['id']}"}
+    fake = use_model(_reply(("progress", "profiling 完成，KV cache 多 18%。", [ids["alice"], ids["bob"]]),
+                            ("follow_up", "int8 與 fp16 比較的紀錄狀態為待處理。", [ids["action"]])))
+    r = prof.post(f"/api/meetings/{meeting['id']}/brief/ai-summary", status=200)
+    assert r["records"] == {ids["alice"]: "進度更新 · 記憶體優化（alice）",
+                            ids["bob"]: "進度更新 · 記憶體優化（bob）",
+                            ids["action"]: "待辦：比較 int8 與 fp16（負責：bob）"}
+    sent = fake.calls[0][1]
+    for name in ("alice", "bob", "@test.local"):
+        assert name not in sent, name
+    assert "| student |" in sent and "（" not in sent   # role only, no name suffix from the labels
 
 
 def test_drafts_private_records_and_names_never_reach_the_model(lab):
