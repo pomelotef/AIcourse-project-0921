@@ -179,3 +179,7 @@
 **Alternative rejected:** 把姓名送給模型（違反 2026-11-22 的隱私決定，姓名會到外部 API）；送匿名代號如「學生 1」（模型可以分開寫，但教授還是要自己對照是誰，而且模型仍可能寫錯對應）。
 **Not done:** 摘要的句子本身仍可能把兩人寫在一起，標籤只讓讀者能回頭對照。prompt 測試套件還沒有「兩位學生、同一目標」的案例，要用有效金鑰跑時再補（測試輸入可沿用這次的 B 版紀錄）。這次沒有改 `SYSTEM_PROMPT`，所以不需要重跑套件。
 **Led by:** BrotherHong
+
+## 2026-12-19 — code steward
+**What:** AlanCheng1000 is the code steward for 12/19. He reviews the above PR.
+**Why:** Volunteered
