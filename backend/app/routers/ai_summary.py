@@ -45,11 +45,23 @@ def _join(*parts: str) -> str:
     return "；".join(p for p in parts if p)
 
 
+def _who(user: dict | None, prefix: str = "") -> str:
+    """The person behind a record, for the label on the page only (never sent to the model).
+
+    The model sees only "student", so with two students it cannot say whose work a point is about
+    (Week 15 ethics review: 6/6 summaries did not tell two students apart). Every member who can
+    open the summary already sees these names in the Brief.
+    """
+    return f"（{prefix}{user['name']}）" if user and user.get("name") else ""
+
+
 def brief_records(brief: dict, roles: dict[int, str]) -> list[dict]:
     """Turn the serialized Brief into the records the summary module expects.
 
     IDs: P = progress update, B = blocker, A = action item, D = decision of the previous meeting.
-    Each record also gets a short Chinese label so the page can show what a cited ID refers to.
+    Each record also gets a short Chinese label so the page can show what a cited ID refers to,
+    including whose record it is. The label stays on our server: prepare_records() drops it
+    before anything goes to the model, which only sees the author's role.
     """
     def role(user: dict | None) -> str:
         return roles.get(user["id"], "member") if user else "member"
@@ -64,16 +76,16 @@ def brief_records(brief: dict, roles: dict[int, str]) -> list[dict]:
         ) or "（沒有內容）"
         records.append({"id": f"P{u['id']}", "type": "progress", "date": _day(u["published_at"]),
                         "author_role": role(u["author"]), "goal": _goal(u), "text": text,
-                        "label": f"進度更新 · {_goal(u)}"})
+                        "label": f"進度更新 · {_goal(u)}{_who(u['author'])}"})
     for b in brief["open_blockers"]:
         records.append({"id": f"B{b['id']}", "type": "blocker", "date": _day(b["opened_at"]),
                         "author_role": role(b["reported_by"]), "goal": _goal(b),
-                        "text": _join(b["title"], b["description"]), "label": f"Blocker：{b['title']}"})
+                        "text": _join(b["title"], b["description"]), "label": f"Blocker：{b['title']}{_who(b['reported_by'])}"})
     for b in brief["resolved_blockers"]:
         records.append({"id": f"B{b['id']}", "type": "progress", "date": _day(b["resolved_at"]),
                         "author_role": role(b["resolved_by"]), "goal": _goal(b),
                         "text": _join(f"已解決的阻礙：{b['title']}", f"解法：{b['resolution']}" if b["resolution"] else ""),
-                        "label": f"已解決的 Blocker：{b['title']}"})
+                        "label": f"已解決的 Blocker：{b['title']}{_who(b['resolved_by'], '解決：')}"})
     for a in brief["previous_commitments"] + brief["carried_over_actions"]:
         # Same state labels as the UI. "待處理" only means nobody has pressed 開始 yet, so the old
         # "未開始" read as a fact about the person's work (Week 15 ethics review).
@@ -82,14 +94,14 @@ def brief_records(brief: dict, roles: dict[int, str]) -> list[dict]:
         records.append({"id": f"A{a['id']}", "type": "action", "date": _day(a["created_at"]),
                         "author_role": role(a["assignee"]), "goal": _goal(a),
                         "text": _join(a["title"], status, f"備註：{a['note']}" if a["note"] else ""),
-                        "label": f"待辦：{a['title']}"})
+                        "label": f"待辦：{a['title']}{_who(a['assignee'], '負責：')}"})
     for o in brief["previous_outcomes"]:
         pending = "（待指導者確認）" if o["confirmation_state"] == "pending" else ""
         records.append({"id": f"D{o['id']}", "type": "decision", "date": _day(o["created_at"]),
                         "author_role": role(o["author"]), "goal": _goal(o),
                         "text": _join(o["decision"] + pending, f"理由：{o['rationale']}" if o["rationale"] else "",
                                       f"回饋：{o['feedback']}" if o["feedback"] else ""),
-                        "label": f"上次決策：{o['decision'][:30]}"})
+                        "label": f"上次決策：{o['decision'][:30]}{_who(o['author'], '記錄：')}"})
     return records
 
 

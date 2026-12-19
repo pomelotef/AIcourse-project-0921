@@ -77,3 +77,20 @@
   - 原因：12/14 在原型上產生的摘要寫「Llama KV cache 的量測工作也還未開始，且已逾期」。模型是照抄送進去的「狀態：未開始」，但介面上同一個狀態叫「待處理」，只代表沒人按過「開始」，負責人可能早就在做。
   - 驗證：新測試在改動前會失敗（送出的是「狀態：未開始」），改動後通過；後端 76 個測試全部通過。
   - 沒有跑 prompt 測試套件：本機的 API 金鑰失效。`SYSTEM_PROMPT` 有改，合併前要用有效金鑰跑一次 `--repeat 3`，並把結果補進 `promptfoo/brief_summary/RESULTS.md`。
+
+---
+
+## PR #42 — AI 摘要：引用標籤加上是誰的紀錄（fix/ai-summary-author-labels）
+- 日期：2026-12-15
+- 工具和模型：Claude Code（Claude Opus 5.5）；Part 2 測試用 Claude Code 的 Haiku 子代理
+- Prompt（重點即可）：
+  1. 做 Week 15 倫理 lab：從 Part 1 列出受影響的人，挑「只送 `student` 角色，模型分不出不同學生」來測；「你直接幫我跑」。AI 用專題的 `SYSTEM_PROMPT` 與 `build_user_message()` 產生兩版輸入（兩位學生在不同目標／同一目標），各跑 3 次。
+  2. 「這個結論有需要實際應用嗎？或是可以當作一個 PR？」→「好，做成 PR」「等我確認再送 PR」。
+- 保留了什麼：
+  - `backend/app/routers/ai_summary.py`：新增 `_who()`，五種引用標籤都加上作者、解決者、負責人或記錄者的姓名；標籤在 `prepare_records()` 就被拿掉，不送給模型。
+  - `backend/tests/test_ai_summary_api.py`：更新既有標籤斷言；新增 `test_labels_say_whose_record_it_is_but_names_stay_off_the_model`。
+  - `DECISION.md` 一條、prompt card 的 Known limits、`docs/ai/CLAUDE.md` 失敗模式表一列。
+- 修改了什麼、為什麼：
+  - 新測試第一版檢查送出內容不含 `prof`，但測試資料「Vulkan profiling」本身就含有這個字，誤判失敗；改成檢查 `alice`、`bob`、`@test.local`，並確認送出的內容沒有標籤加上的「（姓名）」。
+  - 沒有改 `SYSTEM_PROMPT`，所以沒有重跑 prompt 測試套件；「兩位學生、同一目標」的真模型案例留待有有效金鑰時補上。
+  - 測試：後端 77 個測試全部通過。
