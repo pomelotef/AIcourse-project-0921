@@ -113,36 +113,36 @@
 ## 2026-11-29 — 行事曆：頂層分頁，成員與學生看到相同範圍
 **What:** 新增頂層「行事曆」頁（`GET /api/me/calendar?start=&end=`）。顯示使用者所屬所有專案的待辦期限與 meeting；指導者與學生看到的內容相同，可依專案或依成員篩選。待辦以優先度分色，逾期標示；會議以台北日期分桶。<br>格子的日期用的是瀏覽器所在地的日期，但後端用台北時間判斷 meeting 落在哪一天（day 欄位）。使用者在台灣時兩邊一致；如果不在台灣（例如出國開會），月曆的範圍和 meeting 的日期可能會差一天。<br><br>
 **Why:** 專案頁本來就讓所有成員看到全部待辦與 meeting，行事曆只是另一種排列，因此不新增權限規則。頂層分頁才能跨專案依成員檢視。沒有新增資料表欄位，`due_date` 與 `occurred_at` 已足夠。<br><br>
-**Alternative rejected:** 只放在專案頁分頁（無法跨專案依成員檢視）；引入月曆套件（增加依賴與 lock 檔變更，目前的需求用手刻格子即可）。
+**Alternative rejected:** 只放在專案頁分頁（無法跨專案依成員檢視）；引入月曆套件（增加依賴與 lock 檔變更，目前的需求用手刻格子即可）。<br>
 
 ## 2026-11-29 — Merge day：事前沒有合併計畫，結果事後記錄
-**What:** CP2 截止前沒有召開四人的 merge day 會議，steward（BrotherHong）也沒有在事前寫合併計畫。11/28–29 由 steward 逐一 review 開著的 PR，再由不同成員合併。
-**Outcome (2026-11-29):** 合併了 #27、#28、#29、#26、#32、#33、#34；#30 由作者關閉，同一分支改開 #34。落後 main 的分支（#26、#29、#34）都以合併 main 的方式更新，沒有手動解衝突的紀錄。每次合併後 main 上的 CI（含兩帳號 E2E）都通過。Fresh-clone 測試由 BrotherHong 執行，照 README 安裝、75 個測試、後端啟動、前端 build 全部成功。留到 CP2 之後：#31、重複的 PR template 檔。詳細見 `docs/merge_day.md`。
-**Why:** 如實記錄這次沒有照流程做。下次 steward 要在合併前先把合併計畫寫進這份文件。
-**Led by:** BrotherHong
+**What:** CP2 截止前沒有召開四人的 merge day 會議，steward（BrotherHong）也沒有在事前寫合併計畫。11/28–29 由 steward 逐一 review 開著的 PR，再由不同成員合併。<br>
+**Outcome (2026-11-29):** 合併了 #27、#28、#29、#26、#32、#33、#34；#30 由作者關閉，同一分支改開 #34。落後 main 的分支（#26、#29、#34）都以合併 main 的方式更新，沒有手動解衝突的紀錄。每次合併後 main 上的 CI（含兩帳號 E2E）都通過。Fresh-clone 測試由 BrotherHong 執行，照 README 安裝、75 個測試、後端啟動、前端 build 全部成功。留到 CP2 之後：#31、重複的 PR template 檔。詳細見 `docs/merge_day.md`。<br>
+**Why:** 如實記錄這次沒有照流程做。下次 steward 要在合併前先把合併計畫寫進這份文件。<br>
+**Led by:** BrotherHong<br>
 
 ## 2026-11-29 — code steward
-**What:** AlanCheng1000 is the code steward for PR #28 and #29.
-**Why:** Volunteered
+**What:** AlanCheng1000 is the code steward for PR #28 and #29.<br>
+**Why:** Volunteered<br>
 
 ## 2026-11-30 — AI 四項決策一 何時停
-**What:** AI 會前摘要只在已登入的專案成員按下按鈕時執行。沒有 `ANTHROPIC_API_KEY` 時回 `disabled`；Brief 沒有可摘要紀錄時回 `insufficient_data`，不呼叫模型。回覆通過格式、長度與引用 ID 驗證後立即停止；模型判定資料不足時也停止，不自行補資料。格式或引用不合格時附上問題清單重試一次，第二次仍不合格就回 `unavailable`。網路、逾時、限流等例外在 SDK 重試用盡後直接停止，不再進入下一輪內容修正。
-**Limits:** 輸入只取最新 40 筆，本文每筆截到 400 字後可附截斷標記；輸出上限 800 tokens、摘要 300 字、最多 6 點且每點 200 字。應用層最多呼叫 `complete()` 兩次，但 SDK 每次另有 `max_retries=1`，因此不能把它描述成「最多兩個 HTTP 請求」。`timeout=30.0` 是 SDK 的逾時設定，並非整個流程保證 30 秒內結束。目前沒有全流程硬截止時間、取消按鈕或跨請求費用上限。
-**Why:** 限制無效重試與輸入輸出量；資料不足時保留空白，避免猜測研究進度。超出 40 筆時仍要查看原始 Brief，因為較舊但未解決的 blocker 可能被截掉。
-**Evidence:** `backend/app/ai/brief_summary.py`、`backend/app/ai/llm.py`、`backend/app/routers/ai_summary.py`。
+**What:** AI 會前摘要只在已登入的專案成員按下按鈕時執行。沒有 `ANTHROPIC_API_KEY` 時回 `disabled`；Brief 沒有可摘要紀錄時回 `insufficient_data`，不呼叫模型。回覆通過格式、長度與引用 ID 驗證後立即停止；模型判定資料不足時也停止，不自行補資料。格式或引用不合格時附上問題清單重試一次，第二次仍不合格就回 `unavailable`。網路、逾時、限流等例外在 SDK 重試用盡後直接停止，不再進入下一輪內容修正。<br>
+**Limits:** 輸入只取最新 40 筆，本文每筆截到 400 字後可附截斷標記；輸出上限 800 tokens、摘要 300 字、最多 6 點且每點 200 字。應用層最多呼叫 `complete()` 兩次，但 SDK 每次另有 `max_retries=1`，因此不能把它描述成「最多兩個 HTTP 請求」。`timeout=30.0` 是 SDK 的逾時設定，並非整個流程保證 30 秒內結束。目前沒有全流程硬截止時間、取消按鈕或跨請求費用上限。<br>
+**Why:** 限制無效重試與輸入輸出量；資料不足時保留空白，避免猜測研究進度。超出 40 筆時仍要查看原始 Brief，因為較舊但未解決的 blocker 可能被截掉。<br>
+**Evidence:** `backend/app/ai/brief_summary.py`、`backend/app/ai/llm.py`、`backend/app/routers/ai_summary.py`。<br>
 
 ## 2026-11-30 — AI 四項決策二 誰核准
-**What:** 分開處理「啟動摘要」「採用內容」「修改功能」三種責任。專案成員（指導者或學生）可手動啟動摘要；沒有逐次由教授批准生成的程式關卡。摘要僅供參考，採用前由閱讀者對照來源；研究方向、正式 meeting 結論與工作指派由有權限的人決定。學生記錄的 meeting 結論仍須指導者確認，指導者記錄的結論直接為已確認；AI 不會自行建立或確認結論、建立待辦、修改期限或關閉 blocker。
-**Ownership:** AI 元件負責人沿用 prompt card 的陳宥丞（GitHub `pomelotef`）。部署管理者保管金鑰並控制是否啟用；模型、prompt、資料範圍或重試規則的修改，依 `AI_Usage.md` 由非作者人工 review，通過相應測試後由當期 code steward 按團隊流程處理。這是本次填寫的責任分工，不表示已取得新的團隊簽核。
-**Why:** 「程式驗證通過」不等於教授核准，也不保證語意正確。人工採用與正式紀錄確認必須維持清楚邊界。
-**Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/routers/meetings.py`、`docs/ai/brief_summary_prompt_card.md`、`AI_Usage.md`。
+**What:** 分開處理「啟動摘要」「採用內容」「修改功能」三種責任。專案成員（指導者或學生）可手動啟動摘要；沒有逐次由教授批准生成的程式關卡。摘要僅供參考，採用前由閱讀者對照來源；研究方向、正式 meeting 結論與工作指派由有權限的人決定。學生記錄的 meeting 結論仍須指導者確認，指導者記錄的結論直接為已確認；AI 不會自行建立或確認結論、建立待辦、修改期限或關閉 blocker。<br>
+**Ownership:** AI 元件負責人沿用 prompt card 的陳宥丞（GitHub `pomelotef`）。部署管理者保管金鑰並控制是否啟用；模型、prompt、資料範圍或重試規則的修改，依 `AI_Usage.md` 由非作者人工 review，通過相應測試後由當期 code steward 按團隊流程處理。這是本次填寫的責任分工，不表示已取得新的團隊簽核。<br>
+**Why:** 「程式驗證通過」不等於教授核准，也不保證語意正確。人工採用與正式紀錄確認必須維持清楚邊界。<br>
+**Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/routers/meetings.py`、`docs/ai/brief_summary_prompt_card.md`、`AI_Usage.md`。<br>
 
 ## 2026-11-30 — AI 四項決策三 能碰什麼與有沒有金鑰
-**What:** 模型只接收 `meeting_brief()` 已做權限篩選的資料：已發布進度、共享目標的未解決與期間已解決 blocker、上次承諾與延續待辦、上次同分類 meeting 的結論；可沿用成員篩選。只送角色、目標名稱、日期、文字與 P／B／A／D 引用 ID，不另外提供作者姓名或 email 欄位。草稿、私人筆記、私人目標與其他專案資料不送。模型沒有資料庫寫入、檔案、shell、任意網址瀏覽或其他工具呼叫能力；摘要只回到前端，不存入資料庫。
-**Keys:** 此功能透過 Anthropic API，啟用時需要後端環境變數 `ANTHROPIC_API_KEY`；`LABPULSE_AI_MODEL` 可指定模型，程式預設值為 `claude-haiku-5-5`。金鑰只供後端 SDK 驗證使用，不放在前端、prompt、報告或 Git；沒有金鑰時核心功能與原始 Brief 仍可用。
-**Boundary:** 不傳姓名欄位不等於已完整匿名化。使用者若把姓名、email、未公開研究內容或金鑰直接寫進共享文字或目標標題，目前程式沒有自動遮罩，仍可能傳到外部模型服務。操作規範是送出前由資料提供者確認內容可外送；敏感資料應留在私人區域，或由管理者停用 AI。外部服務的資料保留政策需由部署管理者另外確認，不能由「本機不存摘要」推定外部也不保留。
-**Why:** 以最小必要資料完成整理，避免 AI 取得超出目前任務的資料與操作能力。
-**Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/ai/brief_summary.py`、`backend/app/ai/llm.py`、`.env.example`。
+**What:** 模型只接收 `meeting_brief()` 已做權限篩選的資料：已發布進度、共享目標的未解決與期間已解決 blocker、上次承諾與延續待辦、上次同分類 meeting 的結論；可沿用成員篩選。只送角色、目標名稱、日期、文字與 P／B／A／D 引用 ID，不另外提供作者姓名或 email 欄位。草稿、私人筆記、私人目標與其他專案資料不送。模型沒有資料庫寫入、檔案、shell、任意網址瀏覽或其他工具呼叫能力；摘要只回到前端，不存入資料庫。<br>
+**Keys:** 此功能透過 Anthropic API，啟用時需要後端環境變數 `ANTHROPIC_API_KEY`；`LABPULSE_AI_MODEL` 可指定模型，程式預設值為 `claude-haiku-5-5`。金鑰只供後端 SDK 驗證使用，不放在前端、prompt、報告或 Git；沒有金鑰時核心功能與原始 Brief 仍可用。<br>
+**Boundary:** 不傳姓名欄位不等於已完整匿名化。使用者若把姓名、email、未公開研究內容或金鑰直接寫進共享文字或目標標題，目前程式沒有自動遮罩，仍可能傳到外部模型服務。操作規範是送出前由資料提供者確認內容可外送；敏感資料應留在私人區域，或由管理者停用 AI。外部服務的資料保留政策需由部署管理者另外確認，不能由「本機不存摘要」推定外部也不保留。<br>
+**Why:** 以最小必要資料完成整理，避免 AI 取得超出目前任務的資料與操作能力。<br>
+**Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/ai/brief_summary.py`、`backend/app/ai/llm.py`、`.env.example`。<br>
 
 ## 2026-11-30 — AI 四項決策四 失敗時使用者看到什麼
 **What:** AI 失敗時保留原始 Meeting Brief，不展示未通過驗證的模型回覆，也不自動將內容寫成正式決策。介面依狀態顯示以下現有文案：
@@ -152,38 +152,44 @@
 | `disabled` | 伺服器沒有設定 AI 金鑰，AI 摘要目前沒有啟用。 |
 | `insufficient_data` | 這段期間的紀錄太少，無法產生摘要。 |
 | `unavailable` | AI 這次沒有產生可信的摘要，請直接參考下方的 Meeting Brief。 |
-| 前端無法連線 | 無法連線到伺服器，請確認後端已啟動 |
+| 前端無法連線 | 無法連線到伺服器，請確認後端已啟動 |<br>
 
-**Recovery:** 使用者可以繼續閱讀 Brief、補齊紀錄後手動重新產生。請求進行中顯示「產生中…」並停用按鈕。未登入或非成員仍依 API 的 401／404 權限處理，不改成空白成功。成功時標示「由 AI 依下方 Meeting Brief 的紀錄產生，只供會前參考」，每點列出來源標籤。
-**Known gap:** 若曾經成功產生摘要，後續重新產生發生 HTTP／連線錯誤，現有元件會顯示錯誤，但可能仍保留上一次成功結果；同一頁的原始資料更新也不會自動使摘要失效。後續應補上「舊摘要／資料已更新」提示或清空結果。`unavailable` 文案中的「可信」只代表程式檢查未通過，不是對成功摘要的事實保證。
-**Why:** 摘要是可選的輔助閱讀功能；失敗不應中斷會議準備，也不能讓舊摘要被誤認為最新資料。
-**Evidence:** `frontend/src/components/AiSummary.tsx`、`frontend/src/api.ts`、`frontend/src/pages/MeetingPage.tsx`。
+**Recovery:** 使用者可以繼續閱讀 Brief、補齊紀錄後手動重新產生。請求進行中顯示「產生中…」並停用按鈕。未登入或非成員仍依 API 的 401／404 權限處理，不改成空白成功。成功時標示「由 AI 依下方 Meeting Brief 的紀錄產生，只供會前參考」，每點列出來源標籤。<br>
+**Known gap:** 若曾經成功產生摘要，後續重新產生發生 HTTP／連線錯誤，現有元件會顯示錯誤，但可能仍保留上一次成功結果；同一頁的原始資料更新也不會自動使摘要失效。後續應補上「舊摘要／資料已更新」提示或清空結果。`unavailable` 文案中的「可信」只代表程式檢查未通過，不是對成功摘要的事實保證。<br>
+**Why:** 摘要是可選的輔助閱讀功能；失敗不應中斷會議準備，也不能讓舊摘要被誤認為最新資料。<br>
+**Evidence:** `frontend/src/components/AiSummary.tsx`、`frontend/src/api.ts`、`frontend/src/pages/MeetingPage.tsx`。<br>
 
 ## 2026-12-14 — AI 摘要的待辦狀態照介面寫成「待處理」，模型只能寫成紀錄狀態
-**What:** AI 摘要送給模型的待辦狀態，改用介面同一份標籤（`app/labels.py`）：`open` 從「未開始」改成「待處理」。`SYSTEM_PROMPT` 新增一條規則：待辦的「狀態」只是工具裡最後設定的狀態，要寫成「紀錄狀態為待處理」，不能寫成「尚未開始」「還沒做」；成員自己寫在紀錄裡的句子仍可當作他的回報。新增測試確認送出的是「待處理」，且 prompt 帶有這條規則。
-**Why:** Week 15 倫理檢查時，在原型上產生的摘要寫「Llama KV cache 的量測工作也還未開始，且已逾期」。模型只是照抄我們送的「未開始」，但這個狀態只代表沒人按過「開始」，負責人可能早就在做，而且他不一定有出席那次 meeting。摘要放在首屏、語氣肯定，教授可能據此誤判他落後。
-**Alternative rejected:** 只改送出的文字、不改 prompt（模型看到「待處理」大概不會寫「未開始」，但不能保證）；把「未開始」留著、在介面加警語（問題出在送給模型的資料，不在介面）。
-**Pending:** `SYSTEM_PROMPT` 有改，合併前要用有效金鑰重跑 prompt 測試套件（`--repeat 3`），結果補進 `promptfoo/brief_summary/RESULTS.md`。同一次檢查找到的另外兩項還沒處理：總結段落沒有附來源、摘要產生後不會隨紀錄更新。
-**Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/ai/brief_summary.py`、`backend/tests/test_ai_summary_api.py`、`docs/prompt-log.md`。
-**Led by:** pomelotef
+**What:** AI 摘要送給模型的待辦狀態，改用介面同一份標籤（`app/labels.py`）：`open` 從「未開始」改成「待處理」。`SYSTEM_PROMPT` 新增一條規則：待辦的「狀態」只是工具裡最後設定的狀態，要寫成「紀錄狀態為待處理」，不能寫成「尚未開始」「還沒做」；成員自己寫在紀錄裡的句子仍可當作他的回報。新增測試確認送出的是「待處理」，且 prompt 帶有這條規則。<br>
+**Why:** Week 15 倫理檢查時，在原型上產生的摘要寫「Llama KV cache 的量測工作也還未開始，且已逾期」。模型只是照抄我們送的「未開始」，但這個狀態只代表沒人按過「開始」，負責人可能早就在做，而且他不一定有出席那次 meeting。摘要放在首屏、語氣肯定，教授可能據此誤判他落後。<br>
+**Alternative rejected:** 只改送出的文字、不改 prompt（模型看到「待處理」大概不會寫「未開始」，但不能保證）；把「未開始」留著、在介面加警語（問題出在送給模型的資料，不在介面）。<br>
+**Pending:** `SYSTEM_PROMPT` 有改，合併前要用有效金鑰重跑 prompt 測試套件（`--repeat 3`），結果補進 `promptfoo/brief_summary/RESULTS.md`。同一次檢查找到的另外兩項還沒處理：總結段落沒有附來源、摘要產生後不會隨紀錄更新。<br>
+**Evidence:** `backend/app/routers/ai_summary.py`、`backend/app/ai/brief_summary.py`、`backend/tests/test_ai_summary_api.py`、`docs/prompt-log.md`。<br>
+**Led by:** pomelotef<br>
 
 ## 2026-12-14 — AI 摘要失敗時不顯示「由 AI 產生」的說明（PR #39）
-**What:** AI 會前摘要卡片的灰字說明「由 AI 依下方 Meeting Brief 的紀錄產生，只供會前參考……」只在兩種情況顯示：還沒按下按鈕時（介紹這個功能），以及摘要成功時。狀態是 `disabled`、`insufficient_data` 或 `unavailable` 時隱藏，只顯示對應的失敗提示。
-**Why:** 團隊內部試跑時用無效的 API 金鑰測試，摘要失敗，但卡片仍寫著「由 AI……產生」，畫面上卻沒有任何 AI 內容，容易讓人把下方的失敗提示誤認為 AI 的摘要。說明文字應該只描述畫面上真的存在的內容。這是 Phase 3 根據試跑結果做的修改；試跑者是組員，不是外部使用者。
-**Alternative rejected:** 失敗時把說明換成另一段文字（下方的失敗提示已經說明了狀況，再加一行會重複）；維持不變（會讓使用者誤以為有摘要）。
-**Led by:** SamTsai0316
+**What:** AI 會前摘要卡片的灰字說明「由 AI 依下方 Meeting Brief 的紀錄產生，只供會前參考……」只在兩種情況顯示：還沒按下按鈕時（介紹這個功能），以及摘要成功時。狀態是 `disabled`、`insufficient_data` 或 `unavailable` 時隱藏，只顯示對應的失敗提示。<br>
+**Why:** 團隊內部試跑時用無效的 API 金鑰測試，摘要失敗，但卡片仍寫著「由 AI……產生」，畫面上卻沒有任何 AI 內容，容易讓人把下方的失敗提示誤認為 AI 的摘要。說明文字應該只描述畫面上真的存在的內容。這是 Phase 3 根據試跑結果做的修改；試跑者是組員，不是外部使用者。<br>
+**Alternative rejected:** 失敗時把說明換成另一段文字（下方的失敗提示已經說明了狀況，再加一行會重複）；維持不變（會讓使用者誤以為有摘要）。<br>
+**Led by:** SamTsai0316<br>
 
 ## 2026-12-14 — code steward
-**What:** SamTsai0316 and pomelotef are the code steward for 12/14.
-**Why:** Volunteered
+**What:** SamTsai0316 and pomelotef are the code steward for 12/14.<br>
+**Why:** Volunteered<br>
 
 ## 2026-12-15 — AI 摘要的引用標籤加上是誰的紀錄，姓名仍不送給模型
-**What:** AI 會前摘要每個重點下方的「依據」標籤，加上紀錄是誰的：進度與 blocker 寫作者（例如「進度更新 · 記憶體優化（alice）」），已解決的 blocker 寫「解決：」、待辦寫「負責：」、上次決策寫「記錄：」。標籤只在後端組好後回給前端；`prepare_records()` 送給模型前就把標籤拿掉，模型仍然只看到 `student`／`advisor`。新增測試確認兩位學生的標籤分得出來，且姓名與 email 都不在送給模型的內容裡。
-**Why:** 補記 2026-11-22「只送角色不送姓名」的代價：那時寫「姓名對摘要沒有幫助」，但沒有姓名，模型分不出同一場 meeting 的不同學生。Week 15 倫理檢查用兩位學生的虛構紀錄測了 6 次（Haiku 子代理，不是 app 的呼叫路徑，屬近似證據）：6/6 的摘要都沒讓讀者分得出是兩個人；兩人在同一個目標下時，3 次有 2 次混在一起，一次用同一句話寫兩人的成果，一次把乙「待處理」的待辦寫成「仍在進行中」。紀錄少的學生，功勞容易被算到紀錄多的同學身上。能打開摘要的成員本來就在 Brief 看得到這些姓名，所以不會多揭露任何資料。
-**Alternative rejected:** 把姓名送給模型（違反 2026-11-22 的隱私決定，姓名會到外部 API）；送匿名代號如「學生 1」（模型可以分開寫，但教授還是要自己對照是誰，而且模型仍可能寫錯對應）。
-**Not done:** 摘要的句子本身仍可能把兩人寫在一起，標籤只讓讀者能回頭對照。prompt 測試套件還沒有「兩位學生、同一目標」的案例，要用有效金鑰跑時再補（測試輸入可沿用這次的 B 版紀錄）。這次沒有改 `SYSTEM_PROMPT`，所以不需要重跑套件。
-**Led by:** BrotherHong
+**What:** AI 會前摘要每個重點下方的「依據」標籤，加上紀錄是誰的：進度與 blocker 寫作者（例如「進度更新 · 記憶體優化（alice）」），已解決的 blocker 寫「解決：」、待辦寫「負責：」、上次決策寫「記錄：」。標籤只在後端組好後回給前端；`prepare_records()` 送給模型前就把標籤拿掉，模型仍然只看到 `student`／`advisor`。新增測試確認兩位學生的標籤分得出來，且姓名與 email 都不在送給模型的內容裡。<br>
+**Why:** 補記 2026-11-22「只送角色不送姓名」的代價：那時寫「姓名對摘要沒有幫助」，但沒有姓名，模型分不出同一場 meeting 的不同學生。Week 15 倫理檢查用兩位學生的虛構紀錄測了 6 次（Haiku 子代理，不是 app 的呼叫路徑，屬近似證據）：6/6 的摘要都沒讓讀者分得出是兩個人；兩人在同一個目標下時，3 次有 2 次混在一起，一次用同一句話寫兩人的成果，一次把乙「待處理」的待辦寫成「仍在進行中」。紀錄少的學生，功勞容易被算到紀錄多的同學身上。能打開摘要的成員本來就在 Brief 看得到這些姓名，所以不會多揭露任何資料。<br>
+**Alternative rejected:** 把姓名送給模型（違反 2026-11-22 的隱私決定，姓名會到外部 API）；送匿名代號如「學生 1」（模型可以分開寫，但教授還是要自己對照是誰，而且模型仍可能寫錯對應）。<br>
+**Not done:** 摘要的句子本身仍可能把兩人寫在一起，標籤只讓讀者能回頭對照。prompt 測試套件還沒有「兩位學生、同一目標」的案例，要用有效金鑰跑時再補（測試輸入可沿用這次的 B 版紀錄）。這次沒有改 `SYSTEM_PROMPT`，所以不需要重跑套件。<br>
+**Led by:** BrotherHong<br>
 
 ## 2026-12-19 — code steward
 **What:** AlanCheng1000 is the code steward for 12/19. He reviews the above PR.
 **Why:** Volunteered
+
+## 2026-12-20 — 測試環境錯誤解決
+**What:** 在README.md提供測試環境錯誤解決。No AI use。<br>
+**Why:** 本來在運行backend測試時，會出現```ModuleNotFoundError: No module named 'anthropic.types.beta.beta_managed_agents_session_resource_not_found_deployment_paused_reason_error_object'```錯誤，本修改提供解決方案。<br>
+**Alternative rejected:** none<br>
+**Led by:** AlanCheng1000<br>
