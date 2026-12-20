@@ -105,6 +105,19 @@ $env:PW_CHANNEL = "msedge"; npx playwright test
 
 - 一律用 `uv run python manage.py …`、`uv run python -m pytest`，**不要**直接執行 `.venv` 裡的 `pytest.exe`、`alembic.exe`、`uvicorn.exe`
 - SQLAlchemy 的 C 擴充可能被擋，所以 `app/__init__.py` 預設改用 SQLAlchemy 的純 Python 實作（`DISABLE_SQLALCHEMY_CEXT_RUNTIME=1`）。這在 MVP 的資料量下沒有可感知的效能差異
+- 如果backend遇到`ModuleNotFoundError: No module named 'anthropic.types.beta.beta_managed_agents_session_resource_not_found_deployment_paused_reason_error_object'`錯誤，應該是Win32 long paths問題，請由如下方式解決:
+
+PowerShell
+```
+New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
+```
+
+並在虛擬環境重新安裝Anthropic:<br>
+(labpulse-backend)
+```
+uv sync --reinstall-package anthropic
+```
+
 
 ## 環境變數
 
