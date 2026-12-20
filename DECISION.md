@@ -121,6 +121,10 @@
 **Why:** 如實記錄這次沒有照流程做。下次 steward 要在合併前先把合併計畫寫進這份文件。
 **Led by:** BrotherHong
 
+## 2026-11-29 — code steward
+**What:** AlanCheng1000 is the code steward for PR #28 and #29.
+**Why:** Volunteered
+
 ## 2026-11-30 — AI 四項決策一 何時停
 **What:** AI 會前摘要只在已登入的專案成員按下按鈕時執行。沒有 `ANTHROPIC_API_KEY` 時回 `disabled`；Brief 沒有可摘要紀錄時回 `insufficient_data`，不呼叫模型。回覆通過格式、長度與引用 ID 驗證後立即停止；模型判定資料不足時也停止，不自行補資料。格式或引用不合格時附上問題清單重試一次，第二次仍不合格就回 `unavailable`。網路、逾時、限流等例外在 SDK 重試用盡後直接停止，不再進入下一輪內容修正。
 **Limits:** 輸入只取最新 40 筆，本文每筆截到 400 字後可附截斷標記；輸出上限 800 tokens、摘要 300 字、最多 6 點且每點 200 字。應用層最多呼叫 `complete()` 兩次，但 SDK 每次另有 `max_retries=1`，因此不能把它描述成「最多兩個 HTTP 請求」。`timeout=30.0` 是 SDK 的逾時設定，並非整個流程保證 30 秒內結束。目前沒有全流程硬截止時間、取消按鈕或跨請求費用上限。
