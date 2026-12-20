@@ -185,11 +185,15 @@
 **Led by:** BrotherHong<br>
 
 ## 2026-12-19 — code steward
-**What:** AlanCheng1000 is the code steward for 12/19. He reviews the above PR.
-**Why:** Volunteered
+**What:** AlanCheng1000 is the code steward for 12/19. He reviews the above PR.<br>
+**Why:** Volunteered<br>
 
 ## 2026-12-20 — 測試環境錯誤解決
 **What:** 在README.md提供測試環境錯誤解決。No AI use。<br>
 **Why:** 本來在運行backend測試時，會出現```ModuleNotFoundError: No module named 'anthropic.types.beta.beta_managed_agents_session_resource_not_found_deployment_paused_reason_error_object'```錯誤，本修改提供解決方案。<br>
 **Alternative rejected:** none<br>
 **Led by:** AlanCheng1000<br>
+
+## 2026-12-21 — code steward
+**What:** BrotherHong is the code steward for 12/19. He reviews the above PR.<br>
+**Why:** Volunteered<br>
