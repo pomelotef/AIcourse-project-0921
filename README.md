@@ -115,7 +115,7 @@ New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name
 並在虛擬環境重新安裝Anthropic:<br>
 (labpulse-backend)
 ```
-pip install --no-cache-dir --reinstall-package anthropic
+uv sync --reinstall-package anthropic
 ```
 
 
