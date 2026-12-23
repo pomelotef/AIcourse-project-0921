@@ -131,3 +131,57 @@ LabPulse 是研究進度管理工具。教授和學生把研究目標、進度�
 - **不自動把 AI 摘要轉成待辦或結論**：決策和工作指派必須由人做，AI 只負責整理。
 - **不做 Email 通知**：這次先把站內通知做好，之後可以沿用同一份通知規則。
 - **不讓使用者自訂 Meeting 分類**：固定的四種分類已經能滿足受訪者的需求，自訂分類會讓 Brief 的比較規則變複雜。
+
+
+## 3. Evaluation
+### 3.1 測試結果 (outcome evidence)及分析
+| 測試 | 不用 | 使用本平台 | 節省時間 |
+|---|---|---|---|
+|---|---|---|---|
+|---|---|---|---|
+|---|---|---|---|
+
+### 3.2 優/劣勢分析
+Pros:
+- 專案並非固定學生，本平台方便專案交接，不會有私人間資訊難以收集整理的問題
+- 快速整理pre-meeting summary，減少meeting前(尤其教授)短時間理解阻力
+- 即時更新進度、代辦事項、下次會議，會議中也可即時使用
+- 能對多個專案交代事項、討論、察看月曆，是一個管理專案的多合一平台
+<br><br>
+
+Cons:
+- AI會前摘要以文字為主，缺乏圖形視覺化輔助
+
+### 3.2 限制 (limitations)
+- 缺乏真實專案測試案例
+
+
+## 4. Team Process
+### 4.1 Work Distribution
+| 成員 | Github username | 主要工作 | 撰寫本報告部分 |
+|---|---|---|---|
+| 蔡繼賢 | SamTsai0316 | 及時同步、通知、改進AI會前摘要前端邏輯 | Design |
+| 陳宥丞 | pomelotef | AI會前摘要後端pipeline | Technical |
+| 李承鴻 | BrotherHong | 架設平台系統前後端主幹、AI摘要引用 | Team Process, Evaluation |
+| 鄭家齊 | alancheng1000 | 環境除錯、行事曆功能 | Team Process, Evaluation |
+
+### 4.2 Collaboration Structure
+>how the team worked
+- 定期開會，討論專案主題、開發方向、以及解決工作分配
+- Discord做日常追蹤討論
+- Github PR review有問題直接留言反饋
+
+### 4.3 Retrospective
+>what could improve
+- 開發進度太慢，有些工作在截止日期將近才趕工完成。
+- 紀錄不夠詳細、及時，包括AI log、PR decisions、code steward，有些是之後的PR
+才被補上。
+
+### 4.4 GitHub Contributor Graph
+>screenshots taken on **submission day**
+
+
+## 5. Appendix of Links
+- [README.md](README.md)：使用方法
+- [DECISION.md](DECISION.md)：重要決策紀錄
+- [AI_Usage.md](AI_Usage.md)：AI 工具使用規範
