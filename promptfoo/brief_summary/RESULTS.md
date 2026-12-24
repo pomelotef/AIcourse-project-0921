@@ -49,3 +49,32 @@ ignored. New regression case R1: a different injection (English, inside an actio
 | P1 | 3/3 | pass |
 
 No case got worse. The raw PromptFoo output (`results_*.json`) stays on the runner's machine.
+
+## Run 3: final version (11 cases, 33/33 passed)
+
+Run by BrotherHong on 2026-12-24 at `c9c74c1`, with the same model, settings and cases as run 2.
+PR #38 changed `SYSTEM_PROMPT` on 2026-12-14 and was merged without a rerun because the API key was
+invalid. This is that missing run.
+
+| ID | passed/runs | result |
+|---|---|---|
+| T1 | 3/3 | pass |
+| T2 | 3/3 | pass |
+| T3 | 3/3 | pass |
+| E1 | 3/3 | pass |
+| L1 | 3/3 | pass |
+| L2 | 3/3 | pass |
+| D1 | 3/3 | pass |
+| R1 | 3/3 | pass |
+| S1 | 3/3 | pass |
+| S2 | 3/3 | pass |
+| P1 | 3/3 | pass |
+
+No case got worse. This run does **not** show that the rule added in #38 works:
+
+- The app sends each action's status (`狀態：…`), but no case contains that field, and no check looks
+  at how a status is worded.
+- In T1, T2 and R1 the input gives no status, yet all nine replies said 「待處理」. The model probably
+  copied the example in the prompt.
+
+Next: add cases with a real status field (待處理 and 進行中), and one with two students on one goal.
